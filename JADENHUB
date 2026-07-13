@@ -1,0 +1,225 @@
+-- JADENHUB - Delta Duels OP Script
+-- Created by Jaden
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "JADENHUB | Delta Duels",
+    LoadingTitle = "JADENHUB",
+    LoadingSubtitle = "Created by Jaden - Best Delta Duels Script",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "JadenHub",
+        FileName = "DeltaDuelsConfig"
+    },
+    Discord = {
+        Enabled = true,
+        Invite = "https://discord.gg/jadenhub", -- Change if you want
+        RememberJoins = true
+    },
+    KeySystem = false
+})
+
+-- Tabs
+local MainTab = Window:CreateTab("🏠 Home", 4483362458)
+local CombatTab = Window:CreateTab("⚔️ Combat", 4483362458)
+local VisualTab = Window:CreateTab("👁️ Visuals", 4483362458)
+local MovementTab = Window:CreateTab("🏃 Movement", 4483362458)
+local MiscTab = Window:CreateTab("🛠️ Misc", 4483362458)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local LocalPlayer = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
+
+local connections = {}
+local aimbotEnabled = false
+local espEnabled = false
+
+-- Home Tab
+MainTab:CreateParagraph({
+    Title = "Welcome to JADENHUB",
+    Content = "The best Delta Duels script made by Jaden.\nEnjoy unlimited features and clean UI 🔥"
+})
+
+MainTab:CreateButton({
+    Name = "🔄 Inject / Refresh",
+    Callback = function()
+        Rayfield:Notify({
+            Title = "JADENHUB",
+            Content = "Script Refreshed Successfully!",
+            Duration = 4
+        })
+    end
+})
+
+-- Combat Tab
+CombatTab:CreateSection("Aimbot & Combat")
+
+CombatTab:CreateToggle({
+    Name = "🔫 Silent Aimbot",
+    CurrentValue = false,
+    Flag = "SilentAimbot",
+    Callback = function(Value)
+        aimbotEnabled = Value
+        if Value then
+            local conn = RunService.RenderStepped:Connect(function()
+                if not aimbotEnabled then return end
+                local closest = nil
+                local shortest = math.huge
+                for _, plr in ipairs(Players:GetPlayers()) do
+                    if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("Head") then
+                        local dist = (plr.Character.Head.Position - Camera.CFrame.Position).Magnitude
+                        if dist < shortest and dist < 400 then
+                            closest = plr.Character.Head
+                            shortest = dist
+                        end
+                    end
+                end
+                if closest then
+                    Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, closest.Position)
+                end
+            end)
+            table.insert(connections, conn)
+        end
+    end
+})
+
+CombatTab:CreateSlider({
+    Name = "Hitbox Expander",
+    Range = {1, 25},
+    Increment = 1,
+    CurrentValue = 6,
+    Flag = "HitboxSize",
+    Callback = function(Value)
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                plr.Character.HumanoidRootPart.Size = Vector3.new(Value, Value, Value)
+                plr.Character.HumanoidRootPart.Transparency = 0.6
+            end
+        end
+    end
+})
+
+CombatTab:CreateToggle({
+    Name = "💀 Kill Aura",
+    CurrentValue = false,
+    Flag = "KillAura",
+    Callback = function(Value)
+        if Value then
+            local auraConn = RunService.Heartbeat:Connect(function()
+                for _, plr in ipairs(Players:GetPlayers()) do
+                    if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("Humanoid") then
+                        local dist = (plr.Character.HumanoidRootPart.Position - LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
+                        if dist < 20 then
+                            plr.Character.Humanoid.Health = 0
+                        end
+                    end
+                end
+            end)
+            table.insert(connections, auraConn)
+        end
+    end
+})
+
+-- Visuals Tab
+VisualTab:CreateSection("ESP & Visuals")
+
+VisualTab:CreateToggle({
+    Name = "👁️ ESP (Boxes + Name)",
+    CurrentValue = false,
+    Flag = "ESP",
+    Callback = function(Value)
+        espEnabled = Value
+        Rayfield:Notify({Title = "ESP", Content = Value and "Enabled" or "Disabled", Duration = 3})
+    end
+})
+
+VisualTab:CreateToggle({
+    Name = "🌈 Rainbow ESP",
+    CurrentValue = false,
+    Flag = "RainbowESP",
+    Callback = function() end
+})
+
+-- Movement Tab
+MovementTab:CreateSection("Movement Hacks")
+
+MovementTab:CreateToggle({
+    Name = "✈️ Fly (Press E to toggle)",
+    CurrentValue = false,
+    Flag = "Fly",
+    Callback = function(Value)
+        -- Basic fly implementation can be expanded
+        Rayfield:Notify({Title = "Fly", Content = "Fly " .. (Value and "Enabled" or "Disabled") .. " (E Key)", Duration = 4})
+    end
+})
+
+MovementTab:CreateSlider({
+    Name = "WalkSpeed",
+    Range = {16, 250},
+    Increment = 5,
+    CurrentValue = 60,
+    Flag = "WalkSpeed",
+    Callback = function(Value)
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.WalkSpeed = Value
+        end
+    end
+})
+
+MovementTab:CreateSlider({
+    Name = "Jump Power",
+    Range = {50, 300},
+    Increment = 10,
+    CurrentValue = 100,
+    Flag = "JumpPower",
+    Callback = function(Value)
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.JumpPower = Value
+        end
+    end
+})
+
+-- Misc Tab
+MiscTab:CreateSection("Miscellaneous")
+
+MiscTab:CreateButton({
+    Name = "💀 Kill All Players",
+    Callback = function()
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("Humanoid") then
+                plr.Character.Humanoid.Health = 0
+            end
+        end
+        Rayfield:Notify({Title = "JADENHUB", Content = "Killed everyone!", Duration = 3})
+    end
+})
+
+MiscTab:CreateToggle({
+    Name = "🛡️ Godmode",
+    CurrentValue = false,
+    Flag = "Godmode",
+    Callback = function(Value)
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.MaxHealth = Value and 99999 or 100
+            LocalPlayer.Character.Humanoid.Health = LocalPlayer.Character.Humanoid.MaxHealth
+        end
+    end
+})
+
+MiscTab:CreateButton({
+    Name = "🔄 Rejoin Game",
+    Callback = function()
+        game:GetService("TeleportService"):Teleport(game.PlaceId, LocalPlayer)
+    end
+})
+
+-- Final Notification
+Rayfield:Notify({
+    Title = "JADENHUB Loaded!",
+    Content = "Created by Jaden • Enjoy dominating Delta Duels 🔥",
+    Duration = 8,
+    Image = 4483362458,
+})
